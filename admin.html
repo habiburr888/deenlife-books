@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DeenLife অ্যাডমিন</title>
+<style>
+  :root { --g:#0b7a5a; --bg:#eef6f2; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, "Noto Sans Bengali", sans-serif; background: var(--bg); color:#10231b; }
+  header { background: var(--g); color:#fff; padding:16px; font-size:20px; font-weight:700; }
+  main { max-width: 640px; margin: 0 auto; padding: 14px; }
+  .card { background:#fff; border-radius:16px; padding:14px; margin-bottom:14px; box-shadow:0 2px 10px rgba(0,0,0,.07); }
+  h2 { margin:0 0 10px; font-size:16px; }
+  label { display:block; font-size:13px; color:#44574f; margin:8px 0 4px; }
+  input[type=text], input[type=password], textarea { width:100%; padding:10px; border:1px solid #b8cbc2; border-radius:10px; font-size:15px; font-family:inherit; }
+  textarea { min-height:70px; }
+  button { font-family:inherit; font-size:15px; border:0; border-radius:10px; padding:10px 16px; background:var(--g); color:#fff; font-weight:700; }
+  button.sec { background:#dfeee7; color:#0b3d2e; }
+  .row { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 0; border-top:1px solid #e3ede8; }
+  .row:first-of-type { border-top:0; }
+  .seg { display:flex; border:1px solid #b8cbc2; border-radius:10px; overflow:hidden; }
+  .seg button { border-radius:0; background:#fff; color:#44574f; padding:7px 10px; font-size:13px; font-weight:600; }
+  .seg button.on.open { background:#2e9e5b; color:#fff; }
+  .seg button.on.locked { background:#e08a00; color:#fff; }
+  .seg button.on.hidden { background:#7a7a7a; color:#fff; }
+  .msg { width:100%; margin:4px 0 8px; }
+  .sw { display:flex; align-items:center; gap:10px; font-weight:700; }
+  .sw input { width:22px; height:22px; }
+  #status { position:sticky; bottom:0; background:#10231b; color:#fff; padding:10px 14px; font-size:14px; display:none; }
+  .hint { font-size:12px; color:#5b6e65; }
+  .hide { display:none; }
+</style>
+</head>
+<body>
+<header>DeenLife অ্যাডমিন প্যানেল</header>
+<main>
+
+<div class="card" id="login">
+  <h2>১. চাবি (token) দিন</h2>
+  <p class="hint">চাবিটা শুধু এই ফোন/ব্রাউজারে থাকবে, কোথাও পাঠানো হয় না (শুধু GitHub-এ আপনার ফাইল সেভ করতে ব্যবহার হয়)। অন্য কাউকে দেবেন না।</p>
+  <label>GitHub চাবি</label>
+  <input type="password" id="token" placeholder="github_pat_...">
+  <div style="margin-top:10px"><button onclick="loadCfg()">লোড করুন</button>
+  <button class="sec" onclick="forget()">চাবি মুছুন</button></div>
+</div>
+
+<div id="panel" class="hide">
+
+  <div class="card">
+    <h2>রক্ষণাবেক্ষণ মোড</h2>
+    <label class="sw"><input type="checkbox" id="m_on"> চালু (পুরো অ্যাপে "কাজ চলছে" দেখাবে)</label>
+    <label>বার্তা</label><textarea id="m_msg"></textarea>
+  </div>
+
+  <div class="card">
+    <h2>ঘোষণা (হোমের ওপরে)</h2>
+    <label class="sw"><input type="checkbox" id="a_on"> চালু</label>
+    <label>লেখা</label><textarea id="a_text"></textarea>
+  </div>
+
+  <div class="card">
+    <h2>আজকের পাঠ (নিজে বসানো)</h2>
+    <p class="hint">বাংলা ঘর ফাঁকা রাখলে অ্যাপ নিজে প্রতিদিন বদলাবে। কুরআন-হাদিস অবিকল সঠিক সূত্র থেকে লিখুন।</p>
+    <label>আরবি (ইচ্ছা)</label><textarea id="l_ar"></textarea>
+    <label>বাংলা</label><textarea id="l_bn"></textarea>
+    <label>সূত্র (যেমন: বুখারী, হাদীস নং ...)</label><input type="text" id="l_src">
+  </div>
+
+  <div class="card">
+    <h2>আজকের দোয়া (নিজে বসানো)</h2>
+    <label>আরবি (ইচ্ছা)</label><textarea id="d_ar"></textarea>
+    <label>বাংলা</label><textarea id="d_bn"></textarea>
+    <label>সূত্র</label><input type="text" id="d_src">
+  </div>
+
+  <div class="card">
+    <h2>অংশগুলো (খোলা / লক / লুকানো)</h2>
+    <p class="hint">লক করলে নিচের বার্তা দেখানো হবে। লুকানো হলে একদম দেখাই যাবে না।</p>
+    <div id="features"></div>
+  </div>
+
+  <div class="card">
+    <button onclick="save()" style="width:100%;padding:14px;font-size:17px">সেভ করুন (সবার অ্যাপে বদলাবে)</button>
+    <p class="hint">সেভের পর অ্যাপে বদল দেখাতে কয়েক মিনিট লাগতে পারে।</p>
+  </div>
+</div>
+</main>
+<div id="status"></div>
+
+<script>
+const OWNER = 'habiburr888', REPO = 'deenlife-books', PATH = 'config.json';
+const API = `https://api.github.com/repos/${OWNER}/${REPO}/contents/${PATH}`;
+const NAMES = {
+  quran:'কুরআন', hadith:'হাদিস', azkar:'আজকার', books:'বই', notes:'নোট', alarm:'অ্যালার্ম', amal:'আমল',
+  blood:'রক্তদান', video:'ভিডিও', zakat:'যাকাত', calendar:'ক্যালেন্ডার', prayer:'নামায', more:'আরও (নিচের বার)',
+  daily_lesson:'হোম: আজকের পাঠ', daily_dua:'হোম: আজকের দোয়া', amal_summary:'হোম: আজকের আমল'
+};
+let cfg = {}, sha = null;
+const $ = id => document.getElementById(id);
+
+function say(t, ok=true) { const s=$('status'); s.textContent=t; s.style.display='block'; s.style.background=ok?'#10231b':'#8a1c1c'; }
+function hdr() { return { 'Authorization': 'Bearer ' + $('token').value.trim(), 'Accept': 'application/vnd.github+json' }; }
+function b64dec(s) { const b=atob(s.replace(/\n/g,'')); return new TextDecoder().decode(Uint8Array.from(b, c=>c.charCodeAt(0))); }
+function b64enc(s) { const u=new TextEncoder().encode(s); let b=''; u.forEach(c=>b+=String.fromCharCode(c)); return btoa(b); }
+
+window.onload = () => { const t = localStorage.getItem('dl_token'); if (t) { $('token').value = t; loadCfg(); } };
+function forget() { localStorage.removeItem('dl_token'); $('token').value=''; $('panel').classList.add('hide'); say('চাবি মুছে ফেলা হয়েছে'); }
+
+async function loadCfg() {
+  if (!$('token').value.trim()) { say('আগে চাবি দিন', false); return; }
+  say('লোড হচ্ছে…');
+  try {
+    const r = await fetch(API + '?t=' + Date.now(), { headers: hdr(), cache: 'no-store' });
+    if (r.status === 401 || r.status === 403) { say('চাবি ঠিক নয় বা অনুমতি নেই (Contents: Read and write দিতে হবে)', false); return; }
+    if (r.status === 404) { say('config.json পাওয়া যায়নি — আগে ফাইলটা GitHub ঘরে তুলুন', false); return; }
+    const j = await r.json();
+    sha = j.sha; cfg = JSON.parse(b64dec(j.content));
+    localStorage.setItem('dl_token', $('token').value.trim());
+    render(); $('panel').classList.remove('hide'); say('লোড হয়েছে ✔');
+  } catch (e) { say('সমস্যা: ' + e.message, false); }
+}
+
+function render() {
+  const m = cfg.maintenance || {}, a = cfg.announcement || {}, d = cfg.daily || {}, l = d.lesson || {}, du = d.dua || {};
+  $('m_on').checked = !!m.on; $('m_msg').value = m.message || '';
+  $('a_on').checked = !!a.on; $('a_text').value = a.text || '';
+  $('l_ar').value = l.arabic || ''; $('l_bn').value = l.bn || ''; $('l_src').value = l.source || '';
+  $('d_ar').value = du.arabic || ''; $('d_bn').value = du.bn || ''; $('d_src').value = du.source || '';
+  const f = cfg.features = cfg.features || {};
+  const box = $('features'); box.innerHTML = '';
+  for (const k of Object.keys(NAMES)) {
+    f[k] = f[k] || { state: 'open' };
+    const row = document.createElement('div'); row.className = 'row'; row.style.flexWrap = 'wrap';
+    row.innerHTML = `<span>${NAMES[k]}</span><div class="seg" id="seg_${k}"></div>
+      <input type="text" class="msg" id="msg_${k}" placeholder="লক হলে যে বার্তা দেখাবে" value="${(f[k].message||'').replace(/"/g,'&quot;')}">`;
+    box.appendChild(row);
+    paint(k);
+  }
+}
+function paint(k) {
+  const st = cfg.features[k].state || 'open', seg = $('seg_' + k); seg.innerHTML = '';
+  [['open','খোলা'],['locked','লক'],['hidden','লুকানো']].forEach(([v, t]) => {
+    const b = document.createElement('button'); b.textContent = t; b.className = (st===v ? 'on ' : '') + v;
+    b.onclick = () => { cfg.features[k].state = v; paint(k); };
+    seg.appendChild(b);
+  });
+  $('msg_' + k).style.display = st === 'locked' ? 'block' : 'none';
+}
+
+async function save() {
+  cfg.maintenance = { on: $('m_on').checked, message: $('m_msg').value.trim() };
+  cfg.announcement = { on: $('a_on').checked, text: $('a_text').value.trim() };
+  cfg.daily = {
+    lesson: { arabic: $('l_ar').value.trim(), bn: $('l_bn').value.trim(), source: $('l_src').value.trim() },
+    dua: { arabic: $('d_ar').value.trim(), bn: $('d_bn').value.trim(), source: $('d_src').value.trim() }
+  };
+  for (const k of Object.keys(NAMES)) {
+    const e = { state: cfg.features[k].state || 'open' };
+    const m = $('msg_' + k).value.trim(); if (m) e.message = m;
+    cfg.features[k] = e;
+  }
+  say('সেভ হচ্ছে…');
+  try {
+    const r = await fetch(API, {
+      method: 'PUT', headers: { ...hdr(), 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: 'Update config from admin panel', content: b64enc(JSON.stringify(cfg, null, 2) + '\n'), sha })
+    });
+    if (r.status === 409 || r.status === 422) { say('ফাইল অন্য জায়গায় বদলেছে। "লোড করুন" চেপে আবার চেষ্টা করুন।', false); return; }
+    if (!r.ok) { say('সেভ হয়নি (' + r.status + ')। চাবির অনুমতি দেখুন।', false); return; }
+    sha = (await r.json()).content.sha;
+    say('সেভ হয়েছে ✔ — কয়েক মিনিটে সবার অ্যাপে দেখা যাবে');
+  } catch (e) { say('সমস্যা: ' + e.message, false); }
+}
+</script>
+</body>
+</html>

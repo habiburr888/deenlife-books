@@ -1,0 +1,26 @@
+{
+  "maintenance": { "on": false, "message": "অ্যাপের কাজ চলছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।" },
+  "announcement": { "on": false, "text": "" },
+  "daily": {
+    "lesson": { "arabic": "", "bn": "", "source": "" },
+    "dua": { "arabic": "", "bn": "", "source": "" }
+  },
+  "features": {
+    "quran": { "state": "open" },
+    "hadith": { "state": "open" },
+    "azkar": { "state": "open" },
+    "books": { "state": "open" },
+    "notes": { "state": "open" },
+    "alarm": { "state": "open" },
+    "amal": { "state": "open" },
+    "blood": { "state": "open" },
+    "video": { "state": "open" },
+    "zakat": { "state": "open" },
+    "calendar": { "state": "open" },
+    "prayer": { "state": "open" },
+    "more": { "state": "open" },
+    "daily_lesson": { "state": "open" },
+    "daily_dua": { "state": "open" },
+    "amal_summary": { "state": "open" }
+  }
+}
