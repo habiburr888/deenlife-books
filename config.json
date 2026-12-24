@@ -33,7 +33,8 @@
       "state": "open"
     },
     "notes": {
-      "state": "open"
+      "state": "locked",
+      "message": "সাময়িক সমযের জন্য"
     },
     "alarm": {
       "state": "open"
