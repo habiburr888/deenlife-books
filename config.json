@@ -7,6 +7,12 @@
     "on": false,
     "text": "জুম্মা মোবারক🕋রিমাইন্ডার: সুরা কাহাফ,বেশি বেশি দরুদ শরীফ,দুআ করা"
   },
+  "notification": {
+    "on": false,
+    "id": "1798343500287",
+    "title": "",
+    "text": ""
+  },
   "daily": {
     "lesson": {
       "arabic": "",
@@ -58,7 +64,7 @@
       "state": "open"
     },
     "more": {
-      "state": "open"
+      "state": "hidden"
     },
     "daily_lesson": {
       "state": "open"
